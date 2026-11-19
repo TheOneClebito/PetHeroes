@@ -7,7 +7,7 @@ const PETS = window.PETS||[], META = window.META||{}, AREAS = window.AREAS||[],
       PETDEX = window.PETDEX||{rooms:[]}, TRADES = window.TRADES||{toGold:[],toCrystal:[],qty:{}},
       SHOP_ROT = window.SHOP_ROTATION||null, LEADER_PVE = window.LEADER_PVE||{}, LEADER_BENCH = window.LEADER_BENCH||{},
       PERKS = window.PERKS||[], TOWER = window.TOWER||{}, CARDS = window.CARDS||[];
-const APP_VERSION = "2.1";  // bump this every release (shown on Home so users can confirm they're updated)
+const APP_VERSION = "2.2";  // bump this every release (shown on Home so users can confirm they're updated)
 const $ = (s,r=document)=>r.querySelector(s);
 const el = (tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -829,7 +829,7 @@ function importData(file, ok, err){
 }
 // Petdex share code (generated in-game) → dex numbers. Mirror of petdex_share_code_device.verse (v2, dex-indexed).
 const PETDEX_ALPHABET="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-const PETDEX_MAXDEX={1:250};  // version symbol → max dex covered (keep in lockstep with the game device)
+const PETDEX_MAXDEX={1:250,2:260};  // version symbol → max dex covered (keep in lockstep with the game device; v2 2026-11-19 = Area 40 candy at dex 251-252, body 52 symbols / 55 chars)
 function decodePetdexCode(input){
   // strip any separators (spaces, dashes, etc.) so chunked codes like "1ZZZZZ-ZZZZZ-…" paste fine
   let s=String(input||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/[IL]/g,"1").replace(/O/g,"0");
