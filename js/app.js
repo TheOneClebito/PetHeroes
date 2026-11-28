@@ -7,7 +7,7 @@ const PETS = window.PETS||[], META = window.META||{}, AREAS = window.AREAS||[],
       PETDEX = window.PETDEX||{rooms:[]}, TRADES = window.TRADES||{toGold:[],toCrystal:[],qty:{}},
       SHOP_ROT = window.SHOP_ROTATION||null, LEADER_PVE = window.LEADER_PVE||{}, LEADER_BENCH = window.LEADER_BENCH||{},
       PERKS = window.PERKS||[], TOWER = window.TOWER||{}, CARDS = window.CARDS||[];
-const APP_VERSION = "2.2";  // bump this every release (shown on Home so users can confirm they're updated)
+const APP_VERSION = "2.3";  // bump this every release (shown on Home so users can confirm they're updated)
 const $ = (s,r=document)=>r.querySelector(s);
 const el = (tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -297,7 +297,7 @@ SRC.sources.forEach(s=>s.drops.forEach(dr=>{
 /* ---------------- ROUTER ---------------- */
 const app=$("#app");
 const views={home:renderHome,pets:renderPets,petdex:renderPetdex,eggs:renderEggs,
-             leaders:renderLeaders,store:renderStore,calc:renderCalc,tips:renderTips,profile:renderProfile,tower:renderTower};
+             leaders:renderLeaders,store:renderStore,calc:renderCalc,tips:renderTips,profile:renderProfile,tower:renderTower,arcade:renderArcade};
 let curView="pets";
 function go(view){
   curView=view;
@@ -379,7 +379,7 @@ function renderHome(){
   // quick navigation
   app.appendChild(el("div","section-title",T("home_quick")));
   const links=[["pets","paw","nav_pets","#FFE2DB","#F9876F"],["petdex","book","nav_petdex","#E4ECFF","#6C8CF5"],["eggs","egg","nav_eggs","#FFF1D6","#D99A2B"],
-               ["leaders","crown","nav_leaders","#F1E6FF","#9B6CF5"],["tower","tower","nav_tower","#FFEAD6","#E8833A"],["tips","bulb","nav_tips","#DDF3EC","#2FA98C"],["calc","calc","nav_calc","#FFE0EC","#F56CA0"]];
+               ["leaders","crown","nav_leaders","#F1E6FF","#9B6CF5"],["arcade","arcade","nav_arcade","#D9F0FB","#2FA6CE"],["tower","tower","nav_tower","#FFEAD6","#E8833A"],["tips","bulb","nav_tips","#DDF3EC","#2FA98C"],["calc","calc","nav_calc","#FFE0EC","#F56CA0"]];
   const qn=el("div","quicknav");
   links.forEach(([v,ic,key,bg,col])=>{
     const c=el("button","qcard"); c.innerHTML=`<span class="qemoji" style="background:${bg}"><svg class="qic" style="color:${col}"><use href="#i-${ic}"/></svg></span><span>${esc(T(key))}</span>`;
@@ -390,7 +390,9 @@ function renderHome(){
 
 /* ---------------- PETS ---------------- */
 const INV_ORDER=(()=>{const m={}; (window.PET_INV_ORDER||[]).forEach((id,i)=>m[id]=i); return m;})();
-let petFilter={q:"",type:"",rarity:"",sort:"dex",own:""}, filtersOpen=false;
+// types / rarities are MULTI-select (tester request 2026-11-27: "cats and birds" together); empty list = all
+let petFilter={q:"",types:[],rarities:[],sort:"dex",own:""}, filtersOpen=false;
+const toggleIn=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):arr.concat(v);
 function renderPets(){
   const types=[...new Set(PETS.map(p=>p.type))].sort();
   const rars=["Leader","Legendary","Crystal","Rainbow","Golden","Big","Event","Regular"].filter(r=>PETS.some(p=>p.rarity===r));
@@ -419,7 +421,7 @@ function renderPets(){
   const grid=el("div","grid"); grid.id="pgrid"; app.appendChild(grid);
 
   const fbtn=$("#pFiltersBtn");
-  const updFbtn=()=>{const n=(petFilter.type?1:0)+(petFilter.rarity?1:0);
+  const updFbtn=()=>{const n=petFilter.types.length+petFilter.rarities.length;
     fbtn.innerHTML=`<span>⚙</span> ${n?T("filters_active",{n}):T("filters_btn")}`;
     fbtn.classList.toggle("on", n>0||filtersOpen);};
   fbtn.onclick=()=>{filtersOpen=!filtersOpen; panel.classList.toggle("open",filtersOpen); updFbtn();};
@@ -433,10 +435,10 @@ function renderPets(){
     [["","filter_all"],["owned","filter_owned"],["missing","filter_missing"]].forEach(([f,l])=>
       ownChips.appendChild(mkChip(T(l),petFilter.own===f,()=>{petFilter.own=f;draw();})));
     tchips.innerHTML=""; rchips.innerHTML="";
-    tchips.appendChild(mkChip(T("chip_all"),petFilter.type==="",()=>{petFilter.type="";draw();}));
-    types.forEach(t=>tchips.appendChild(mkChip(t,petFilter.type===t,()=>{petFilter.type=petFilter.type===t?"":t;draw();},typeColor(t))));
-    rchips.appendChild(mkChip(T("chip_all_rarities"),petFilter.rarity==="",()=>{petFilter.rarity="";draw();}));
-    rars.forEach(r=>rchips.appendChild(mkChip(r,petFilter.rarity===r,()=>{petFilter.rarity=petFilter.rarity===r?"":r;draw();},rarColor(r))));
+    tchips.appendChild(mkChip(T("chip_all"),!petFilter.types.length,()=>{petFilter.types=[];draw();}));
+    types.forEach(t=>tchips.appendChild(mkChip(t,petFilter.types.includes(t),()=>{petFilter.types=toggleIn(petFilter.types,t);draw();},typeColor(t))));
+    rchips.appendChild(mkChip(T("chip_all_rarities"),!petFilter.rarities.length,()=>{petFilter.rarities=[];draw();}));
+    rars.forEach(r=>rchips.appendChild(mkChip(r,petFilter.rarities.includes(r),()=>{petFilter.rarities=toggleIn(petFilter.rarities,r);draw();},rarColor(r))));
   }
   function draw(){
     buildChips(); updFbtn();
@@ -444,8 +446,8 @@ function renderPets(){
       if(petFilter.own){const has=PH.owned(p.petId)>0;
         if(petFilter.own==="owned"&&!has)return false;
         if(petFilter.own==="missing"&&has)return false;}
-      if(petFilter.type&&p.type!==petFilter.type)return false;
-      if(petFilter.rarity&&p.rarity!==petFilter.rarity)return false;
+      if(petFilter.types.length&&!petFilter.types.includes(p.type))return false;
+      if(petFilter.rarities.length&&!petFilter.rarities.includes(p.rarity))return false;
       if(petFilter.q){const q=petFilter.q.toLowerCase();
         if(!(p.name.toLowerCase().includes(q)||p.type.toLowerCase().includes(q)||(p.category||"").toLowerCase().includes(q)))return false;}
       return true;
@@ -545,11 +547,12 @@ function openPet(p){
   if(tHTML){const tt=el("div","msrc"); tt.appendChild(el("h3",null,T("trades"))); const w=el("div"); w.innerHTML=tHTML; tt.appendChild(w); card.appendChild(tt);}
 
   // sources
-  const drops=dropIndex[p.name];
+  const drops=dropIndex[p.name]||[];
+  const extra=EXTRA_SRC[p.name]||[];
   if(p.petId==="chick"){
     const ms=el("div","msrc"); ms.appendChild(el("h3",null,T("where_get")));
     ms.appendChild(el("p","mut",T("src_chick"))); card.appendChild(ms);
-  } else if(drops&&drops.length){
+  } else if(drops.length||extra.length){
     const ms=el("div","msrc"); ms.appendChild(el("h3",null,T("where_get")));
     const wrap=el("div");
     drops.forEach(d=>{
@@ -558,6 +561,7 @@ function openPet(p){
         : `${esc(d.src)} <b>${d.pct}%</b>`;
       wrap.appendChild(el("span","srcpill"+(d.leader?" leaderpill":""),label));
     });
+    extra.forEach(s=>wrap.appendChild(el("span","srcpill",esc(s))));
     ms.appendChild(wrap); card.appendChild(ms);
   } else if(!tHTML){  // only show "no source" if there's no trade path either
     const ms=el("div","msrc"); ms.appendChild(el("h3",null,T("where_get")));
@@ -1443,6 +1447,98 @@ function renderTokenCalc(body){
   };
   ["twFloor","twCofre","twGreed","twPocket","twGoal"].forEach(id=>{const e=$("#"+id); if(e){ e.addEventListener("input",upd); e.addEventListener("change",upd); }});
   upd();
+}
+
+/* Where a pet comes from when it is NOT an egg drop: tower bosses + the tower shop (tower.js), the Winter Pass and the
+   arcade pet shop (arcade.js), and the few fixed rewards below (Christmas patch notes, 2026-11). Shown in the pet card. */
+const EXTRA_SRC=(()=>{
+  const m={}, add=(n,s)=>(m[n]=m[n]||[]).push(s), A=window.ARCADE||{};
+  ((window.TOWER||{}).bossPets||[]).forEach(b=>{ add(b.name,`🗼 Infinite Tower · floor ${b.floor} boss (1st copy free)`);
+                                                 add(b.name,`🗼 Tower shop · ${fmtNum(b.cost)} tokens`); });
+  ((window.TOWER||{}).leaderPets||[]).forEach(l=>add(l.name,`🗼 Tower shop · ${fmtNum(l.cost)} tokens (after beating its Leader)`));
+  ((A.pass||{}).pets||[]).forEach(x=>add(x.name,`🎟️ Winter Pass · tier ${x.t} (free)`));
+  [["Snowman","🎁 Daily Reward · day 4 (Christmas)"],["Elf","🎁 Daily Reward · day 7 (Christmas)"],
+   ["Professor Tree","🧩 Puzzle Hunt · trade the 12 pieces at the Puzzle NPC"],["Mimic","🎃 Mimic Hunt (Halloween minigame)"]]
+    .forEach(([n,s])=>add(n,s));
+  // last: extra copies only (the first copy comes from one of the sources above)
+  ((A.tokens||{}).shop||[]).forEach(x=>add(x.name,`🕹️ Arcade pet shop · ${x.price} Arcade Tokens (extra copies)`));
+  return m;
+})();
+
+/* ---------------- PET ARCADE ---------------- */
+// Pet name -> a link to the pet modal IF that pet is in our data yet. The Christmas arcade pets land
+// in pets.js at launch; until then this renders plain text and auto-links once the roster is added.
+function arcPetLink(name){
+  return (typeof byName==="function" && byName(name))
+    ? `<a class="arc-petlink" data-pet="${esc(name)}">${esc(name)}</a>`
+    : `<span>${esc(name)}</span>`;
+}
+function renderArcade(){
+  app.appendChild(el("p","section-sub",T("arc_intro")));
+
+  // the games
+  app.appendChild(el("div","section-title",T("arc_sec_games")));
+  const grid=el("div","arc-games");
+  (ARCADE.games||[]).forEach(g=>{
+    const c=el("div","arc-game");
+    c.innerHTML=`<div class="arc-g-head"><b>${esc(g.name)}</b>${g.new?`<span class="arc-new">${esc(T("arc_new"))}</span>`:""}<span class="arc-kind">${esc(g.kind)}</span></div>
+      <p class="arc-tag">${esc(g.tag)}</p>
+      <p class="arc-desc">${esc(g.desc)}</p>
+      ${g.xmas?`<p class="arc-xmas">🎄 ${esc(g.xmas)}</p>`:""}`;
+    grid.appendChild(c);
+  });
+  app.appendChild(grid);
+
+  // Gold without clicking
+  app.appendChild(el("div","section-title",T("arc_sec_gold")));
+  const gc=el("div","arc-call");
+  gc.innerHTML=(ARCADE.gold||[]).map(x=>`<p>${esc(x)}</p>`).join("");
+  app.appendChild(gc);
+
+  // Winter Arcade Pass
+  const p=ARCADE.pass||{};
+  app.appendChild(el("div","section-title",T("arc_sec_pass")));
+  const pc=el("div","icard");
+  pc.innerHTML=`<p class="arc-pass-meta"><b>WINTER ARCADE PASS</b> · ${esc(p.window||"")} · ${p.tiers||""} tiers</p>
+    <p class="desc">${esc(p.note||"")}</p>
+    <div class="arc-rewards">
+      ${(p.pets||[]).map(r=>`<div class="arc-rw arc-rw-pet"><span class="arc-t">Tier ${r.t}</span> ${arcPetLink(r.name)} <span class="mut">pet</span></div>`).join("")}
+      ${(p.skins||[]).map(r=>`<div class="arc-rw"><span class="arc-t">Tier ${r.t}</span> <span>${esc(r.name)}</span> <span class="mut">skin</span></div>`).join("")}
+    </div>
+    <p class="desc" style="margin-top:9px">${esc(p.extras||"")}</p>`;
+  app.appendChild(pc);
+
+  // Arcade Tokens + pet shop
+  const t=ARCADE.tokens||{};
+  app.appendChild(el("div","section-title",T("arc_sec_tokens")));
+  const tc=el("div","icard");
+  tc.innerHTML=`<p class="desc"><b>${esc(t.intro||"")}</b></p>
+    <p class="desc" style="margin-top:6px">${esc(t.earn||"")}</p>
+    <p class="desc" style="margin-top:6px">${esc(t.shopIntro||"")}</p>`;
+  app.appendChild(tc);
+  const shop=el("div","arc-shop");
+  (t.shop||[]).forEach(s=>{
+    const r=el("div","arc-shop-row");
+    r.innerHTML=`${arcPetLink(s.name)} <span class="arc-price">${s.price} 🎟️</span>`;
+    shop.appendChild(r);
+  });
+  app.appendChild(shop);
+  if(t.priceNote) app.appendChild(el("p","optnote",t.priceNote));
+
+  // Arcade Level
+  app.appendChild(el("div","section-title",T("arc_sec_level")));
+  const lc=el("div","icard");
+  lc.innerHTML=(ARCADE.level||[]).map(x=>`<p class="desc">${esc(x)}</p>`).join("");
+  app.appendChild(lc);
+
+  // Daily quests
+  app.appendChild(el("div","section-title",T("arc_sec_quests")));
+  const qc=el("div","icard");
+  qc.innerHTML=`<ul class="arc-list">${(ARCADE.quests||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  app.appendChild(qc);
+
+  // wire the pet links that resolved to a known pet
+  $$(".arc-petlink").forEach(a=>{ const pet=byName(a.dataset.pet); if(pet) a.onclick=()=>openPet(pet); });
 }
 
 /* ---------------- MODAL ---------------- */

@@ -11,19 +11,27 @@ window.TOWER = {
   cofrePerLevel: 0.08, cofreMaxLevel: 8,   // Vault (Cofre) permanent perk: +8%/lvl, +64% max
   greedTiers: [0, 0.25, 0.45, 0.80],        // Greed chain I/II/III run-token bonus
   pocketChange: 0.30,                       // Pocket Change card run-token bonus
-  // Exclusive boss pets — token cost per EXTRA copy (1st copy is free on first boss kill)
+  // Exclusive boss pets — token cost per EXTRA copy (1st copy is free on first boss kill).
+  // tower_meta_shop_ui.verse ShopPetIDs / ShopPetFloors / ShopPetPrices (one DPS ladder, owner 2026-11-26).
   bossPets: [
     {floor:10, name:"Cactus", cost:2000},
     {floor:20, name:"Slime",  cost:4000},
     {floor:30, name:"Knight", cost:6000},
     {floor:40, name:"Frog",   cost:8000},
-    {floor:50, name:"Dino",   cost:10000},
-    {floor:60, name:"M3CH",   cost:12000},
+    {floor:50, name:"Dino",   cost:12000},
+    {floor:60, name:"M3CH",   cost:15000},
+    {floor:70, name:"Book",   cost:18000},
+    {floor:80, name:"Walrus", cost:21000},   // Christmas 2026
   ],
-  // Leader pets buyable with Tower Tokens (must beat the Leader first to unlock it in the shop)
+  // Leader pets buyable with Tower Tokens (must beat the Leader first to unlock it in the shop).
+  // tower_meta_shop_ui.verse LeaderPetIDs / LeaderPetPrices.
   leaderPets: [
     {name:"Tiger",    cost:10000},
-    {name:"Wolf",     cost:15000},
-    {name:"Scorpion", cost:20000},
+    {name:"Wolf",     cost:11000},
+    {name:"Scorpion", cost:12000},
+    {name:"Goat",     cost:12000},
+    {name:"Owl",      cost:15000},
+    {name:"Shark",    cost:17000},
+    {name:"Turtle",   cost:20000},
   ],
 };

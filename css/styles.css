@@ -36,6 +36,36 @@ h1,h2,h3{margin:0}
   color:var(--accent); vertical-align:middle; white-space:nowrap; line-height:1.4}
 .updbtn:active{transform:scale(.95)}
 .updbtn[disabled]{opacity:.6; cursor:default}
+/* ---- Pet Arcade ---- */
+.arc-games{display:grid; gap:10px; grid-template-columns:1fr}
+@media(min-width:560px){.arc-games{grid-template-columns:1fr 1fr}}
+.arc-game{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; box-shadow:var(--shadow-sm)}
+.arc-g-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.arc-g-head b{font-family:"Fredoka","Inter",sans-serif; font-size:15px; letter-spacing:.3px}
+.arc-kind{margin-left:auto; font-size:10.5px; font-weight:700; color:var(--mut); text-transform:uppercase; letter-spacing:.4px}
+.arc-new{font-size:10px; font-weight:800; color:#fff; background:var(--good); padding:1px 7px; border-radius:999px; letter-spacing:.5px}
+.arc-tag{margin:7px 0 0; font-weight:600; font-size:13px; color:var(--accent)}
+.arc-desc{margin:5px 0 0; font-size:12.5px; line-height:1.5; color:var(--txt)}
+.arc-xmas{margin:8px 0 0; font-size:12px; line-height:1.45; background:var(--card2); border:1px dashed var(--line); border-radius:10px; padding:6px 9px}
+.arc-call{background:linear-gradient(180deg,var(--card),var(--card2)); border:1px solid var(--line); border-radius:16px; padding:11px 14px; box-shadow:var(--shadow-sm)}
+.arc-call p{margin:0 0 6px; font-size:13.5px; line-height:1.5}
+.arc-call p:last-child{margin-bottom:0}
+.arc-call p:first-child{font-weight:700}
+.arc-pass-meta{margin:0 0 4px; font-size:13.5px}
+.arc-pass-meta b{font-family:"Fredoka","Inter",sans-serif; letter-spacing:.4px}
+.arc-rewards{display:flex; flex-direction:column; gap:5px; margin-top:9px}
+.arc-rw{font-size:13px; display:flex; align-items:center; gap:7px}
+.arc-t{font-size:11px; font-weight:800; color:var(--accent); background:#fff; border:1px solid var(--line); border-radius:999px; padding:1px 8px; min-width:54px; text-align:center}
+.arc-rw-pet .arc-t{color:var(--good); border-color:var(--good)}
+.arc-shop{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:2px 0 0}
+@media(max-width:380px){.arc-shop{grid-template-columns:1fr}}
+.arc-shop-row{display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 11px; font-size:13px; font-weight:600}
+.arc-price{font-weight:800; color:var(--warn); white-space:nowrap}
+.arc-petlink{color:var(--accent); font-weight:700; cursor:pointer; text-decoration:none; border-bottom:1.5px dotted var(--accent)}
+.arc-list{margin:0; padding-left:18px}
+.arc-list li{font-size:13px; line-height:1.55; margin:0 0 4px}
+.arc-list li:last-child{list-style:none; margin-left:-18px; margin-top:6px; color:var(--mut); font-size:12px}
+
 /* ---- Infinite Tower (perk codex + token calc) ---- */
 .twtabs{display:flex; gap:8px; margin:4px 0 10px}
 .twtab{flex:1; padding:9px; border-radius:12px; border:1px solid var(--line); background:var(--card);

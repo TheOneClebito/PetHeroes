@@ -4,6 +4,17 @@
 // active event, else the next upcoming one, else the most recent past one.
 window.EVENTS = [
   {
+    // game_rules.verse StartEventDateSeasonal / EndEventDateSeasonal (UTC) = Dec 1 12:00 -> Jan 18 18:00 Brasilia
+    id: "Christmas2026", name: "Christmas Event", emoji: "🎄", type: "Seasonal",
+    start: "2026-12-01T15:00:00Z", end: "2027-01-18T21:00:00Z",
+    note: "Christmas World + 4 new pets: Nutcracker (Meteor pity), Walrus (Tower floor 80), Stocking Mouse (Winter Pass) and Baby Yeti (100B Christmas egg)"
+  },
+  {
+    id: "Halloween2026", name: "Halloween Event", emoji: "🎃", type: "Seasonal",
+    start: "2026-10-01T21:00:00Z", end: "2026-11-15T21:00:00Z",
+    note: "Halloween World + Book, Cauldron, Mimic and Coffin"
+  },
+  {
     id: "Capybara2026", name: "Capybara Event", emoji: "🐹", type: "Seasonal",
     start: "2026-07-02T00:00:00Z", end: "2026-07-16T23:59:59Z",
     banner: "images/events/capy-banner.png",
