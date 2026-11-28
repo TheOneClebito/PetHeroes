@@ -1,11 +1,11 @@
-# Publishes the Christmas 2026 version of the companion (app v2.3) on 2026-12-01 12:00 Brasilia (15:00 UTC), the start of
+# Publishes the Christmas 2026 version of the companion (app v2.3) on 2026-12-01 13:00 Brasilia (16:00 UTC), one hour after the start of
 # the in-game Christmas event, by fast-forwarding main to the release branch. Runs on GitHub, so the owner's PC can be off.
 # Before that moment (a manual run, or a scheduled run that comes early) it only checks that the fast-forward is possible.
 name: Christmas 2026 release
 
 on:
   schedule:
-    - cron: "0 15 1 12 *"
+    - cron: "0 16 1 12 *"
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
             echo "::warning::main moved since the release branch was made; not merging automatically."
             exit 0
           fi
-          NOW=$(date -u +%s); GO=$(date -u -d "2026-12-01T15:00:00Z" +%s)
+          NOW=$(date -u +%s); GO=$(date -u -d "2026-12-01T16:00:00Z" +%s)
           if [ "$NOW" -lt "$GO" ]; then
             echo "Too early ($(date -u)): dry run only, fast-forward is possible."
             exit 0
