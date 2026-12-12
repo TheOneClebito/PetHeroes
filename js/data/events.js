@@ -5,7 +5,7 @@
 window.EVENTS = [
   {
     // game_rules.verse StartEventDateSeasonal / EndEventDateSeasonal (UTC) = Dec 1 12:00 -> Jan 18 18:00 Brasilia
-    id: "Christmas2026", name: "Christmas Event", emoji: "🎄", type: "Seasonal",
+    id: "Christmas2026", name: "Christmas Event", emoji: "🎄", type: "Seasonal", theme: "xmas",   // theme: the app turns Christmas while it runs
     start: "2026-12-01T15:00:00Z", end: "2027-01-18T21:00:00Z",
     note: "Christmas World + 4 new pets: Nutcracker (Meteor pity), Walrus (Tower floor 80), Stocking Mouse (Winter Pass) and Baby Yeti (100B Christmas egg)"
   },

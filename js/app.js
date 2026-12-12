@@ -7,7 +7,7 @@ const PETS = window.PETS||[], META = window.META||{}, AREAS = window.AREAS||[],
       PETDEX = window.PETDEX||{rooms:[]}, TRADES = window.TRADES||{toGold:[],toCrystal:[],qty:{}},
       SHOP_ROT = window.SHOP_ROTATION||null, LEADER_PVE = window.LEADER_PVE||{}, LEADER_BENCH = window.LEADER_BENCH||{},
       PERKS = window.PERKS||[], TOWER = window.TOWER||{}, CARDS = window.CARDS||[];
-const APP_VERSION = "2.3";  // bump this every release (shown on Home so users can confirm they're updated)
+const APP_VERSION = "2.4";  // bump this every release (shown on Home so users can confirm they're updated)
 const $ = (s,r=document)=>r.querySelector(s);
 const el = (tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -326,7 +326,7 @@ function renderHome(){
   // brand (only on Home now — no global header)
   const brand=el("div","home-brand");
   brand.innerHTML=`
-    <img class="logoimg" src="images/logo.png" alt="Pet Heroes Adventure">
+    <img class="logoimg" src="${document.body.classList.contains("theme-xmas")?"images/logo_xmas.png":"images/logo.png"}" alt="Pet Heroes Adventure">
     <div class="brandtext">
       <h1 class="display"><span>${esc(T("brand_sub"))}</span></h1>
       <p class="ver"><b>app v${APP_VERSION}</b> · ${esc(T("ver_label",{n:PETS.length,v:META.version||""}))} <button id="updBtn" class="updbtn" type="button">↻ ${esc(T("update_check"))}</button></p>
@@ -348,11 +348,13 @@ function renderHome(){
   app.appendChild(greet);
   if(fav) greet.querySelector(".greet-av").onclick=()=>openPet(fav);
 
-  // hero banner (game art + logo)
-  const hero=el("div","hero");
-  hero.innerHTML=`<img src="images/hero.png" alt="Pet Heroes Adventure" loading="eager">
-    <div class="hero-sub">${esc(T("home_sub"))}</div>`;
-  app.appendChild(hero);
+  // top art: the live-event card while one is scheduled, else the Christmas art in the Christmas theme, else nothing
+  // (the old low-res hero.png was retired 2026-12-12, owner: "enjoei dela")
+  if(!renderLiveEvent() && document.body.classList.contains("theme-xmas")){
+    const hero=el("div","hero");
+    hero.innerHTML=`<img src="images/hero_xmas.jpg" alt="Pet Heroes Christmas" loading="eager">`;
+    app.appendChild(hero);
+  }
 
   // highlight stat cards
   const today=shopToday();
@@ -1449,6 +1451,75 @@ function renderTokenCalc(body){
   upd();
 }
 
+/* ---------------- CLOCK, SEASONAL THEME, LIVE EVENT CARD ---------------- */
+// `?now=2026-12-19T20:05:00Z` in the URL shifts the app's clock (to check the event card / theme states before they happen)
+const NOW_SHIFT=(()=>{ try{ const q=new URLSearchParams(location.search).get("now"); const t=q?Date.parse(q):NaN;
+  return isNaN(t)?0:t-Date.now(); }catch(e){ return 0; } })();
+const nowMs=()=>Date.now()+NOW_SHIFT;
+const LOCALES={pt:"pt-BR",en:"en-US",es:"es-ES",fr:"fr-FR",de:"de-DE",ja:"ja-JP"};
+
+// An event in events.js with theme:"xmas" turns the Christmas look on while it runs (and off by itself after).
+function applyTheme(){
+  const n=nowMs();
+  const on=(window.EVENTS||[]).some(e=>e.theme==="xmas" && n>=Date.parse(e.start) && n<=Date.parse(e.end));
+  document.body.classList.toggle("theme-xmas",on);
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=on?"#EAF3FF":"#FFF3EC";
+}
+
+// Live event card (js/data/live_event.js): art, live countdown to the next run, the runs in the viewer's own time
+// zone, rewards. Shown from showFrom to the end of the last hourly-egg window; returns whether it was drawn.
+let liveTimer=null;
+function renderLiveEvent(){
+  const E=window.LIVE_EVENT; if(!E) return false;
+  const runs=E.runs.map(Date.parse), wins=(E.hourlyEggs||[]).map(w=>w.map(Date.parse)), L=(E.liveMinutes||40)*60000;
+  const endAll=Math.max(runs[runs.length-1]+L, ...wins.map(w=>w[1]));
+  const n0=nowMs(); if(n0<Date.parse(E.showFrom) || n0>endAll) return false;
+  const card=el("div","ye-card");
+  card.innerHTML=`
+    <div class="ye-top"><img class="ye-art" src="${esc(E.art)}" alt="${esc(E.name)}" loading="eager">
+      <div class="ye-head"><span class="ye-badge">${esc(T("ye_badge"))}</span><h2 class="display ye-title">${esc(E.name)}</h2></div></div>
+    <div class="ye-body">
+      <div class="ye-status"></div>
+      <div class="ye-dates"></div>
+      <div class="ye-rw"><img src="${esc(E.skinIcon)}" alt=""><div><b>${esc(T("ye_skin"))}</b><span>${esc(T("ye_skin_sub"))}</span></div></div>
+      <div class="ye-rw"><img src="${esc(E.eggIcon)}" alt=""><div><b>${esc(T("ye_egg"))}</b><span>${esc(T("ye_egg_sub"))}</span></div></div>
+      <div class="ye-rw"><span class="ye-ic">⏰</span><div><b>${esc(T("ye_hourly"))}</b><span class="ye-hourly"></span></div></div>
+      <p class="ye-tz">${esc(T("ye_tz"))}</p>
+    </div>`;
+  app.appendChild(card);
+  const loc=LOCALES[I18N.cur]||undefined;
+  const fDay=t=>{ const x=new Intl.DateTimeFormat(loc,{weekday:"short",day:"2-digit",month:"2-digit"}).format(t);
+    return x.charAt(0).toUpperCase()+x.slice(1); };
+  const fTime=t=>new Intl.DateTimeFormat(loc,{hour:"2-digit",minute:"2-digit"}).format(t);
+  const pad=v=>String(v).padStart(2,"0");
+  const cd=ms=>{ const s=Math.max(0,Math.floor(ms/1000)), d=Math.floor(s/86400);
+    return (d?`${d}d `:"")+`${pad(Math.floor(s%86400/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`; };
+  const q=s=>card.querySelector(s);
+  const tick=()=>{
+    if(!document.body.contains(card)){ clearInterval(liveTimer); liveTimer=null; return; }
+    const n=nowMs();
+    const live=runs.find(r=>n>=r && n<r+L), next=runs.find(r=>r>n);
+    q(".ye-status").innerHTML = live ? `<span class="ye-live">${esc(T("ye_live"))}</span>`
+      : next ? `<span class="ye-lbl">${esc(T("ye_next"))}</span><span class="ye-cd">${cd(next-n)}</span>`
+      : `<span class="ye-lbl">${esc(T("ye_done"))}</span>`;
+    card.classList.toggle("is-live",!!live);
+    q(".ye-dates").innerHTML=runs.map(r=>{
+      const c=(n>=r && n<r+L)?"live":(n>=r+L?"past":(r===next?"next":""));
+      return `<div class="ye-date ${c}"><b>${esc(fDay(r))}</b><span>${c==="past"?"✓":esc(fTime(r))}</span></div>`; }).join("");
+    // hourly Crystal Egg: every full hour inside a window, never at a run's start (the game skips those)
+    const w=wins.find(x=>n<x[1]);
+    let h;
+    if(!w) h=T("ye_hourly_over");
+    else if(n<w[0]) h=T("ye_hourly_sub",{from:`${fDay(w[0])} ${fTime(w[0])}`,to:`${fDay(w[1])} ${fTime(w[1])}`});
+    else { let nh=Math.floor(n/3600000)*3600000+3600000; while(runs.includes(nh)) nh+=3600000;
+      h = nh<=w[1] ? T("ye_hourly_next",{t:cd(nh-n)}) : T("ye_hourly_over"); }
+    q(".ye-hourly").textContent=h;
+  };
+  if(liveTimer) clearInterval(liveTimer);
+  tick(); liveTimer=setInterval(tick,1000);
+  return true;
+}
+
 /* Where a pet comes from when it is NOT an egg drop: tower bosses + the tower shop (tower.js), the Winter Pass and the
    arcade pet shop (arcade.js), and the few fixed rewards below (Christmas patch notes, 2026-11). Shown in the pet card. */
 const EXTRA_SRC=(()=>{
@@ -1600,6 +1671,7 @@ function buildLangSel(){
 }
 
 /* ---------------- INIT ---------------- */
+applyTheme();
 buildLangSel();
 applyStatic();
 renderBanner();
